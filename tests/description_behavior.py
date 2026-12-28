@@ -42,6 +42,7 @@ def main():
     add('fallback',{f'k{i}':'a'*300 for i in range(12)},'😀'*1100+'a'*400)
     add('bytes',{f'k{i}':'ğ'*300 for i in range(8)},'ğ'*1500)
     add('reserve',{f'k{i}':'a'*300 for i in range(10)},'a'*1500,'S'*900)
+    add('long-emoji',{},'😀'*60000)
     entries=[]
     for name,content,text,sub in cases:
         fields=[name,'1','Executive Protection',sub,'HIGH','OPEN','2026-11-09',text,'https://example.invalid']
@@ -57,6 +58,10 @@ def main():
         checks[name]=baseline[name]['ContentText']=='Content:\nnote: '+plain[:300]+'...\n\n'
     expected_fallback=baseline['fallback']['DescriptionBody'][:1000]+'...\n\n'+baseline['fallback']['DescriptionLink']
     checks['fallback-activated']=baseline['fallback']['AlarmDescription']==expected_fallback
+    long_emoji=baseline['long-emoji']
+    checks['long-emoji-byte-budget']=len(long_emoji['AlarmDescription'].encode('utf-8'))<=4900
+    checks['long-emoji-details-boundary']=long_emoji['DetailsText']=='😀'*1500+'...'
+    checks['long-emoji-description-boundary']=long_emoji['AlarmDescription'].encode('utf-8').decode('utf-8')==long_emoji['AlarmDescription']
     report={'template_sha256':hashlib.sha256(raw).hexdigest(),'baseline':checks,'mutations':[]}
     def save(): args.report.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     save()

@@ -103,8 +103,9 @@ for parameter in ("WorkspaceName", "DeployNewWorkspace", "WorkspaceLocation",
 for document in (README, SETUP):
     assert not re.search(r"video|recording|preprod|Postman|off camera|demo workspace|we looked|synthetic|greenfield|task_azure|E2E", document, re.I), "Customer docs retain internal process language"
     assert not re.search(r"[ğşıİöüç—]", document), "Customer docs must use English without em dash"
-    for phrase in ("4000 UTF-16", "connection.test", "Monitoring Metrics Publisher"):
+    for phrase in ("full alarm text", "Logs Ingestion field limit", "connection.test", "Monitoring Metrics Publisher"):
         assert phrase in document, "Missing customer safety instruction: " + phrase
+    assert "4000 UTF-16" not in document, "Obsolete AlarmText field cap remains"
     for phrase in ("7 test runs", "6 completed with an incident", "under 4 seconds to about 7 minutes", "2 to 6 seconds", "2 to 4 minutes",
                    "not a guarantee", "30 minutes after sending", "incident missing",
                    "tag filters can hide a new incident", "`[SOCRadar]` title prefix",
@@ -169,6 +170,8 @@ assert "using section 9.0" in SETUP and "Follow section 10.0" in SETUP
 assert "docs/setup-guide.md#101-connect-your-workspace-to-defender" in README
 outputs_section = SETUP.split("## 5.1 Outputs\n", 1)[1].split("\n## ", 1)[0]
 assert "If the outputs are visible, continue at 6.0; if they are missing or you want to verify the role, use 5.2." in outputs_section, "Outputs must explain the next step"
+for output in ("DceUri", "DcrImmutableId", "StreamName", "TenantId", "LogIngestionUrl"):
+    assert output in outputs_section, "Screenshot note missing deployment output " + output
 resource_routes = SETUP.split("## 5.2 No outputs? Read them from the resources\n", 1)[1].split("\n## ", 1)[0]
 for phrase in ("deployment's Outputs page", "**Resource groups**", "**Resources** list",
                "**SOCRadar-Push-DCE**", "**Overview**", "**Logs Ingestion**",

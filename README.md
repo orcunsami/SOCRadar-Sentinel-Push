@@ -190,7 +190,7 @@ and [role/scope requirements](https://learn.microsoft.com/en-us/azure/sentinel/w
   empty workspace. Existing NRT rules reduce the remaining capacity.
 - A resent alarm is added as a second alert to its open incident when the same rule raised both alerts within 7 days. A closed incident is not reopened; a new one opens.
 - URL grouping can also place alerts with different `AlarmId` values from the same rule and URL in one incident. A separate incident per alarm is not guaranteed.
-- `AlarmText` is truncated to 4000 UTF-16 code units, not 4000 Unicode code points. For example, 1100 emoji plus 1800 `a` characters use 2900 code points but 4000 UTF-16 units.
+- The table stores the full alarm text; Microsoft's Logs Ingestion field limit still applies.
 - HTTP 204 alone is not end-to-end ingestion proof. Validate the JSON locally before sending, then verify the matching row and fields in Log Analytics.
 - The NRT rule sometimes raises two alerts for one alarm. They can share an open incident under
   the grouping conditions above; a closed incident is not reopened.

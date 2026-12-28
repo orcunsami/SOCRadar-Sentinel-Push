@@ -467,7 +467,7 @@
             "destinations": [
               "clv2ws1"
             ],
-            "transformKql": "source | extend TimeGenerated = now(), AlarmText = substring(AlarmText, 0, 4000), Severity = toupper(Severity), Status = toupper(Status)",
+            "transformKql": "source | extend TimeGenerated = now(), Severity = toupper(Severity), Status = toupper(Status)",
             "outputStream": "Custom-SOCRadar_Push_Alarms_CL"
           }
         ]

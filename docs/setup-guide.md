@@ -145,7 +145,7 @@ Left menu **Outputs**.
 25. Copy **DcrImmutableId** (`dcr-...`). Goes to SOCRadar *Data Collection Rule immutable ID*.
 
 Also check **TenantId**, **StreamName** = `Custom-SOCRadarAlarmsPush` and **LogIngestionUrl**.
-The existing screenshot uses lower-case initial letters. Copy your deployment's current values. DCR **Immutable ID** is different from the DCR's ARM resource ID.
+The screenshot shows **DceUri**, **DcrImmutableId**, **StreamName**, **TenantId** and **LogIngestionUrl** with lower-case initial letters. Copy your deployment's current values. DCR **Immutable ID** is different from the DCR's ARM resource ID.
 
 ![Outputs](images/5-1-outputs.jpg)
 
@@ -298,7 +298,7 @@ formatting, and object keys can appear in a different order without changing the
 | `Severity` | Source `alarm_risk_level`, upper-cased |
 | `Status` | Source status |
 | `Title` | `alarm_type_details.alarm_generic_title`, or up to 200 characters of the first line of `alarm_text` |
-| `AlarmText` | Source `alarm_text`, limited to 4000 UTF-16 code units |
+| `AlarmText` | Source `alarm_text` |
 | `AlarmDate` | Source `date` as an ISO-8601 UTC timestamp |
 | `AlarmPayload` | Original source fields except `alarm_text`; retains content, types, arrays and nulls |
 | `EventType` | `alarm.created` for a new alarm |
@@ -308,6 +308,8 @@ formatting, and object keys can appear in a different order without changing the
 | `Tags` | Source tags array |
 | `AlarmUpdatedAt` | Source `last_notification_date` as an ISO-8601 UTC timestamp, or empty when absent |
 | `ConnectorVersion` | Sender version identifier |
+
+The table stores the full alarm text; Microsoft's Logs Ingestion field limit still applies.
 
 If no row is visible, check the query time range and workspace first, then endpoint, stream, role
 and delivery response. Check at 5, 15 and 30 minutes after sending; if the row remains absent,
