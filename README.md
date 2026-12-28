@@ -63,6 +63,7 @@ Use an unused `WorkspaceName` and the intended `WorkspaceLocation`; the default 
 **Note:** with the default, the workspace in `WorkspaceName` must already exist in the resource group, unless you set `DeployNewWorkspace` to `true`.
 
 For a new installation, follow the Deploy steps above. To update an existing installation already using `SOCRadar_Push_Alarms_CL`, redeploy into the same resource group with the same values.
+After an update, a data collection rule change can take several minutes to take effect; in one test, it took about 16 minutes, but this is not a guaranteed maximum. Until the change takes effect, incoming alarms may retain the previous 4,000-character `AlarmText` limit, and truncated text is not backfilled later.
 
 ### Updating an existing Push installation
 
