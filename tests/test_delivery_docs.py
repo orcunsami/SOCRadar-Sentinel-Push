@@ -85,8 +85,11 @@ for name, document, heading in (
 update_steps = (
     "Ask SOCRadar to pause the sender and hold alarms",
     "Deploy the new template over the existing installation",
-    "Ask SOCRadar to send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`",
-    "In Log Analytics, compare `strlen(AlarmText)` with the length sent",
+    "After the deployment finishes, wait at least 30 minutes",
+    "Ask SOCRadar to send 10 `connection.test` alarms, one per minute, each with exactly 4,001 ASCII characters",
+    "compare `strlen(AlarmText)` with the length sent",
+    "All 10 rows must be present and match",
+    "If any row is shorter, wait 10 minutes and repeat step 3 with 10 new alarms",
     "Ask SOCRadar to resume the sender and send the alarms that waited"
 )
 for name, document in (("README", README), ("setup guide", SETUP)):
@@ -99,11 +102,13 @@ for name, document in (("README", README), ("setup guide", SETUP)):
         raise AssertionError("%s missing an update step: %r" % (name, positions))
     if positions != sorted(positions):
         raise AssertionError("%s update steps are out of order" % name)
-    if "use a new `AlarmId` for every attempt and repeat until they match" not in section:
-        raise AssertionError("%s must use a distinct AlarmId for each verification attempt" % name)
+    if "a new `AlarmId`" not in section:
+        raise AssertionError("%s must use a distinct AlarmId for each verification alarm" % name)
+    if "a test sent 16 minutes after the deployment was still cut" not in document or "to take effect in one measured update" in document:
+        raise AssertionError("%s must state the measured late truncation" % name)
     if "SOCRadar_Push_Alarms_CL" not in section or "EventType == \"connection.test\"" not in section:
         raise AssertionError("%s update verification must query the real table and test event" % name)
-    if "opens no incident" not in section:
+    if "open no incident" not in section:
         raise AssertionError("%s must say connection.test opens no incident" % name)
 
 if "Field | Value table" in README or "AlertBacked" in README:

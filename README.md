@@ -62,24 +62,24 @@ Use an unused `WorkspaceName` and the intended `WorkspaceLocation`; the default 
 
 **Note:** with the default, the workspace in `WorkspaceName` must already exist in the resource group, unless you set `DeployNewWorkspace` to `true`.
 
-For a new installation, follow the Deploy steps above. To update an existing installation already using `SOCRadar_Push_Alarms_CL`, follow the update check below. A DCR change took 16 minutes to take effect in one measured update; this is not a duration guarantee. Alarms sent before the change takes effect may retain the previous 4,000-character `AlarmText` limit, and truncated text is not backfilled later.
+For a new installation, follow the Deploy steps above. To update an existing installation already using `SOCRadar_Push_Alarms_CL`, follow the update check below. In one measured update, a test sent 16 minutes after the deployment was still cut to 4,000 characters, although earlier tests had matched; this is not a duration guarantee. Alarms sent before the change takes effect may retain the previous 4,000-character `AlarmText` limit, and truncated text is not backfilled later.
 
 ### Updating an existing Push installation
 
 For a DCR update, use these steps to verify full `AlarmText` ingestion before resuming delivery:
 
 1. Ask SOCRadar to pause the sender and hold alarms.
-2. Deploy the new template over the existing installation, in the same resource group with the same values.
-3. Ask SOCRadar to send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`. It is written to `SOCRadar_Push_Alarms_CL`; the analytic rules exclude it, so it opens no incident.
-4. In Log Analytics, compare `strlen(AlarmText)` with the length sent; use a new `AlarmId` for every attempt and repeat until they match:
+2. Deploy the new template over the existing installation, in the same resource group with the same values. After the deployment finishes, wait at least 30 minutes.
+3. Ask SOCRadar to send 10 `connection.test` alarms, one per minute, each with exactly 4,001 ASCII characters in `AlarmText` and a new `AlarmId`. They are written to `SOCRadar_Push_Alarms_CL`; the analytic rules exclude them, so they open no incident.
+4. In Log Analytics, compare `strlen(AlarmText)` with the length sent. All 10 rows must be present and match. If any row is shorter, wait 10 minutes and repeat step 3 with 10 new alarms:
 
    ```kusto
    let sentLength = 4001;
-   let attemptAlarmId = "<unique attempt AlarmId>";
+   let testAlarmIds = dynamic(["<AlarmId 1>", "<AlarmId 2>", "<AlarmId 10>"]);
    SOCRadar_Push_Alarms_CL
    | where TimeGenerated > ago(1d)
-   | where EventType == "connection.test" and AlarmId == attemptAlarmId
-   | project AlarmId, TextLength=strlen(AlarmText), SentLength=sentLength,
+   | where EventType == "connection.test" and AlarmId in (testAlarmIds)
+   | project TimeGenerated, AlarmId, TextLength=strlen(AlarmText),
              Matches=(strlen(AlarmText) == sentLength)
    ```
 
