@@ -85,9 +85,9 @@ for name, document, heading in (
 update_steps = (
     "Ask SOCRadar to pause the sender and hold alarms",
     "Deploy the new template over the existing installation",
-    "Send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`",
+    "Ask SOCRadar to send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`",
     "In Log Analytics, compare `strlen(AlarmText)` with the length sent",
-    "Resume the sender and send the alarms that waited"
+    "Ask SOCRadar to resume the sender and send the alarms that waited"
 )
 for name, document in (("README", README), ("setup guide", SETUP)):
     heading = "### Updating an existing Push installation" if name == "README" else "## 7.1 Update an existing Push installation"

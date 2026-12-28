@@ -70,7 +70,7 @@ For a DCR update, use these steps to verify full `AlarmText` ingestion before re
 
 1. Ask SOCRadar to pause the sender and hold alarms.
 2. Deploy the new template over the existing installation, in the same resource group with the same values.
-3. Send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`. It is written to `SOCRadar_Push_Alarms_CL`; the analytic rules exclude it, so it opens no incident.
+3. Ask SOCRadar to send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`. It is written to `SOCRadar_Push_Alarms_CL`; the analytic rules exclude it, so it opens no incident.
 4. In Log Analytics, compare `strlen(AlarmText)` with the length sent; use a new `AlarmId` for every attempt and repeat until they match:
 
    ```kusto
@@ -83,7 +83,7 @@ For a DCR update, use these steps to verify full `AlarmText` ingestion before re
              Matches=(strlen(AlarmText) == sentLength)
    ```
 
-5. Resume the sender and send the alarms that waited.
+5. Ask SOCRadar to resume the sender and send the alarms that waited.
 
 If your installation currently uses `SOCRadar_Alarms_CL`, use this migration path:
 
