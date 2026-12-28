@@ -251,6 +251,31 @@ If the row is absent, check the time range, workspace, DCE URI, DCR immutable ID
 DCR-scoped role. Allow for initial ingestion delay before checking again. Do not repeatedly select
 Test Connection or resend an alarm while its delivery result is unknown.
 
+## 7.1 Update an existing Push installation
+
+For a DCR update, verify full `AlarmText` ingestion before resuming delivery:
+
+1. Ask SOCRadar to pause the sender and hold alarms.
+2. Deploy the new template over the existing installation, in the same resource group with the same values.
+3. Send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`. It is written to `SOCRadar_Push_Alarms_CL`; the analytic rules exclude it, so it opens no incident.
+4. In Log Analytics, compare `strlen(AlarmText)` with the length sent; use a new `AlarmId` for every attempt and repeat until they match:
+
+   ```kusto
+   let sentLength = 4001;
+   let attemptAlarmId = "<unique attempt AlarmId>";
+   SOCRadar_Push_Alarms_CL
+   | where TimeGenerated > ago(1d)
+   | where EventType == "connection.test" and AlarmId == attemptAlarmId
+   | project AlarmId, TextLength=strlen(AlarmText), SentLength=sentLength,
+             Matches=(strlen(AlarmText) == sentLength)
+   ```
+
+5. Resume the sender and send the alarms that waited.
+
+A DCR change took 16 minutes to take effect in one measured update; this is not a duration guarantee.
+Alarms sent before the change takes effect may retain the previous 4,000-character `AlarmText` limit,
+and truncated text is not backfilled later.
+
 ## 8.0 Verify the first real alarm
 
 1. Wait for the next real `alarm.created` / `OPEN` alarm after saving the integration.

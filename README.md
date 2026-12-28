@@ -62,10 +62,28 @@ Use an unused `WorkspaceName` and the intended `WorkspaceLocation`; the default 
 
 **Note:** with the default, the workspace in `WorkspaceName` must already exist in the resource group, unless you set `DeployNewWorkspace` to `true`.
 
-For a new installation, follow the Deploy steps above. To update an existing installation already using `SOCRadar_Push_Alarms_CL`, redeploy into the same resource group with the same values.
-After an update, a data collection rule change can take several minutes to take effect; in one test, it took about 16 minutes, but this is not a guaranteed maximum. Until the change takes effect, incoming alarms may retain the previous 4,000-character `AlarmText` limit, and truncated text is not backfilled later.
+For a new installation, follow the Deploy steps above. To update an existing installation already using `SOCRadar_Push_Alarms_CL`, follow the update check below. A DCR change took 16 minutes to take effect in one measured update; this is not a duration guarantee. Alarms sent before the change takes effect may retain the previous 4,000-character `AlarmText` limit, and truncated text is not backfilled later.
 
 ### Updating an existing Push installation
+
+For a DCR update, use these steps to verify full `AlarmText` ingestion before resuming delivery:
+
+1. Ask SOCRadar to pause the sender and hold alarms.
+2. Deploy the new template over the existing installation, in the same resource group with the same values.
+3. Send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`. It is written to `SOCRadar_Push_Alarms_CL`; the analytic rules exclude it, so it opens no incident.
+4. In Log Analytics, compare `strlen(AlarmText)` with the length sent; use a new `AlarmId` for every attempt and repeat until they match:
+
+   ```kusto
+   let sentLength = 4001;
+   let attemptAlarmId = "<unique attempt AlarmId>";
+   SOCRadar_Push_Alarms_CL
+   | where TimeGenerated > ago(1d)
+   | where EventType == "connection.test" and AlarmId == attemptAlarmId
+   | project AlarmId, TextLength=strlen(AlarmText), SentLength=sentLength,
+             Matches=(strlen(AlarmText) == sentLength)
+   ```
+
+5. Resume the sender and send the alarms that waited.
 
 If your installation currently uses `SOCRadar_Alarms_CL`, use this migration path:
 

@@ -82,6 +82,30 @@ for name, document, heading in (
     if section.index("**All applications**") > section.index("**New registration**"):
         raise AssertionError("%s offers new registration before reuse search" % name)
 
+update_steps = (
+    "Ask SOCRadar to pause the sender and hold alarms",
+    "Deploy the new template over the existing installation",
+    "Send a `connection.test` alarm with exactly 4,001 ASCII characters in `AlarmText`",
+    "In Log Analytics, compare `strlen(AlarmText)` with the length sent",
+    "Resume the sender and send the alarms that waited"
+)
+for name, document in (("README", README), ("setup guide", SETUP)):
+    heading = "### Updating an existing Push installation" if name == "README" else "## 7.1 Update an existing Push installation"
+    if heading not in document:
+        raise AssertionError("%s missing existing-installation update section" % name)
+    section = document.split(heading, 1)[1].split("\n## ", 1)[0]
+    positions = [section.find(step) for step in update_steps]
+    if any(position < 0 for position in positions):
+        raise AssertionError("%s missing an update step: %r" % (name, positions))
+    if positions != sorted(positions):
+        raise AssertionError("%s update steps are out of order" % name)
+    if "use a new `AlarmId` for every attempt and repeat until they match" not in section:
+        raise AssertionError("%s must use a distinct AlarmId for each verification attempt" % name)
+    if "SOCRadar_Push_Alarms_CL" not in section or "EventType == \"connection.test\"" not in section:
+        raise AssertionError("%s update verification must query the real table and test event" % name)
+    if "opens no incident" not in section:
+        raise AssertionError("%s must say connection.test opens no incident" % name)
+
 if "Field | Value table" in README or "AlertBacked" in README:
     raise AssertionError("README retains superseded description or internal-table wording")
 if "candidate" in README.lower() or "21861" in README:
