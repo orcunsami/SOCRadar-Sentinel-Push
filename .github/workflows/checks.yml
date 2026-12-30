@@ -10,7 +10,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Every tracked JSON parses
         run: |
@@ -73,10 +73,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check out ARM-TTK
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: Azure/arm-ttk
           ref: 0ec9a41a4503e970a0ec8efb0cd08415cc172175
